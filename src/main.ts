@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * Creator Deals MCP Server v1.0
- * By Elisabeth Hitz — deal mechanics for creators: brand deals, UGC, newsletter sponsorships.
+ * By Elisabeth Hitz, deal mechanics for creators: brand deals, UGC, newsletter sponsorships.
  *
- * 6 tools for AI agents (and creators) to INTERPRET deal terms — not to quote prices.
+ * 6 tools for AI agents (and creators) to INTERPRET deal terms, not to quote prices.
  * The user provides the deal context (a brief, an offer, a usage-rights clause);
  * this MCP returns the structural interpretation: what the term means, what it's worth
  * relative to base, what to counter, and where the traps are.
@@ -32,7 +32,7 @@ const MCP_META = {
   homepage: "https://elisabethhitz.com",
   github: "https://github.com/closermethod/creator-deals-mcp",
   pricing_note: "This MCP returns deal STRUCTURE (multipliers, terms, counters), never absolute rates. Anchor everything to your own base rate.",
-  jurisdiction_caveat: "Not legal, tax, or financial advice. Disclosure rules (FTC, ASA, EU) apply to sponsored content — follow your jurisdiction's requirements."
+  jurisdiction_caveat: "Not legal, tax, or financial advice. Disclosure rules (FTC, ASA, EU) apply to sponsored content, follow your jurisdiction's requirements."
 } as const;
 
 // =====================================================
@@ -42,14 +42,14 @@ const PRICING_MODELS: Record<string, any> = {
   flat_fee: {
     what_it_is: "One price for defined deliverables. The default for organic brand deals and podcast sponsorships.",
     when_it_favors_you: "When your audience over-delivers vs. its size (high engagement niche).",
-    when_it_favors_them: "When they expect to re-use the asset widely (that's what usage rights pricing is for — don't give it away inside a flat fee).",
+    when_it_favors_them: "When they expect to re-use the asset widely (that's what usage rights pricing is for, don't give it away inside a flat fee).",
     key_rule: "Flat fee covers CREATION + one ORGANIC post on your channel. Everything else (paid usage, whitelisting, exclusivity, extra edits) is priced separately on top.",
     counter_pattern: "If the flat offer is low: drop scope (fewer deliverables, shorter usage), never your effective rate."
   },
   cpm_based: {
     what_it_is: "Price per thousand views/impressions. Common in newsletter sponsorships and YouTube integrations.",
     when_it_favors_you: "Predictable, high-view content. Newsletter sends with stable open rates.",
-    when_it_favors_them: "Volatile short-form views — one soft video and you underearn.",
+    when_it_favors_them: "Volatile short-form views, one soft video and you underearn.",
     key_rule: "For newsletters: price on OPENS or CLICKS, not list size. An engaged 500-person niche list can out-earn a cold 10k list on per-click deals.",
     counter_pattern: "If offered pure CPM on volatile content, counter with flat base + CPM bonus above a view floor."
   },
@@ -64,15 +64,15 @@ const PRICING_MODELS: Record<string, any> = {
     what_it_is: "Newsletter/link placements paid per unique click (how sponsor networks like Kit-style marketplaces pay).",
     when_it_favors_you: "High click-through niche lists; recurring placements compound.",
     when_it_favors_them: "When the creative is weak (their fault) but you eat the click shortfall.",
-    key_rule: "Placement position and creative quality drive clicks. Negotiate placement (top vs footer) and the right to rewrite their blurb in your voice — house-voice ads out-click pasted ad copy.",
+    key_rule: "Placement position and creative quality drive clicks. Negotiate placement (top vs footer) and the right to rewrite their blurb in your voice, house-voice ads out-click pasted ad copy.",
     counter_pattern: "Ask for a per-click floor or a minimum payout guarantee on first-time sponsors."
   },
   retainer: {
     what_it_is: "Monthly recurring fee for ongoing deliverables (e.g. N UGC assets/month, monthly newsletter slot).",
-    when_it_favors_you: "Nearly always — predictable income, batched production, deeper brand context.",
+    when_it_favors_you: "Nearly always, predictable income, batched production, deeper brand context.",
     when_it_favors_them: "Only if the per-unit price is heavily discounted. Cap the retainer discount at ~10-15% vs one-off unit pricing.",
     key_rule: "Retainers need a defined monthly scope, a rollover policy (unused deliverables do NOT bank indefinitely), and a 30-day out clause both ways.",
-    counter_pattern: "Convert repeat one-off buyers to retainers proactively — after the second deal, offer the retainer menu."
+    counter_pattern: "Convert repeat one-off buyers to retainers proactively, after the second deal, offer the retainer menu."
   }
 };
 
@@ -82,8 +82,8 @@ const PRICING_MODELS: Record<string, any> = {
 const USAGE_TERMS: Record<string, any> = {
   organic_only: {
     meaning: "Content lives on YOUR channel only. Brand may reshare natively (tag/repost) but not run it as an ad.",
-    relative_value: "Baseline — this is what the base rate covers.",
-    trap: "Briefs that say 'we can use the content on our channels' — that's a repost right, fine; 'in our marketing' is NOT fine without paid-usage pricing."
+    relative_value: "Baseline, this is what the base rate covers.",
+    trap: "Briefs that say 'we can use the content on our channels', that's a repost right, fine; 'in our marketing' is NOT fine without paid-usage pricing."
   },
   paid_usage: {
     meaning: "Brand runs your content as paid ads from their own accounts.",
@@ -92,7 +92,7 @@ const USAGE_TERMS: Record<string, any> = {
   },
   whitelisting: {
     meaning: "Brand runs ads FROM YOUR handle (allowlisting/creator licensing). Your face, your account credibility, their targeting and spend.",
-    relative_value: "Priced above plain paid usage — your account's ad performance data and audience trust are the asset.",
+    relative_value: "Priced above plain paid usage, your account's ad performance data and audience trust are the asset.",
     trap: "Open-ended spend caps. Cap by duration AND either spend or impressions. Require creative approval on any edits they make."
   },
   exclusivity: {
@@ -102,7 +102,7 @@ const USAGE_TERMS: Record<string, any> = {
   },
   raw_footage: {
     meaning: "Handing over unedited files for the brand to cut themselves.",
-    relative_value: "Separate line item — you lose creative control and they gain infinite derivative assets.",
+    relative_value: "Separate line item, you lose creative control and they gain infinite derivative assets.",
     trap: "'Please include project files' as a casual ask. Raw files + perpetual usage = they never need you again. Price accordingly or decline."
   },
   payment_terms: {
@@ -118,14 +118,14 @@ const USAGE_TERMS: Record<string, any> = {
 const SCOPE_CHECKLIST = [
   { item: "deliverables", question: "Exactly how many pieces, which format, what length, which platform?" },
   { item: "revisions", question: "How many revision rounds are included? (Standard: 2. Unlimited revisions is a trap.)" },
-  { item: "usage", question: "Organic only, paid usage, or whitelisting — and for how many days?" },
+  { item: "usage", question: "Organic only, paid usage, or whitelisting, and for how many days?" },
   { item: "exclusivity", question: "Any category lockout? How narrow is the category, how long is the window?" },
   { item: "approval", question: "Who approves, in what timeframe? (Silent approval clause: 'approved if no feedback within 5 business days.')" },
-  { item: "timeline", question: "Delivery date vs. publication date — and does payment key off delivery?" },
+  { item: "timeline", question: "Delivery date vs. publication date, and does payment key off delivery?" },
   { item: "payment", question: "Amount, split (upfront %), method, net terms, late-fee clause." },
   { item: "raw_assets", question: "Are raw files or project files included? (Default: no. Separate line item.)" },
   { item: "reporting", question: "What metrics will you share, when, from which dashboard?" },
-  { item: "disclosure", question: "Ad disclosure per platform + jurisdiction (FTC #ad etc.) — non-negotiable, protects both sides." }
+  { item: "disclosure", question: "Ad disclosure per platform + jurisdiction (FTC #ad etc.), non-negotiable, protects both sides." }
 ];
 
 // =====================================================
@@ -147,7 +147,7 @@ const NEGOTIATION_MOVES: Record<string, any> = {
   they_want_more_for_same: {
     situation: "Scope creep after agreement ('can you also do...').",
     move: "Cheerfully re-scope in writing. Every addition has a number.",
-    say_this_shape: "Happy to add [thing] — that's [+amount / +unit]. Want me to update the agreement?",
+    say_this_shape: "Happy to add [thing], that's [+amount / +unit]. Want me to update the agreement?",
     never: "Absorbing 'small' additions. Pre-payment creep predicts post-payment creep."
   },
   long_exclusivity_ask: {
@@ -164,8 +164,8 @@ const NEGOTIATION_MOVES: Record<string, any> = {
   },
   renewal_time: {
     situation: "A deal performed and they're back.",
-    move: "Repeat business is the cheapest revenue you'll ever earn — but renewals are where you RAISE, not hold. Cite the performance data.",
-    say_this_shape: "Round one did [metric]. For the next flight, rate is [modest raise] — and I'd suggest [insight from round one] to beat it.",
+    move: "Repeat business is the cheapest revenue you'll ever earn, but renewals are where you RAISE, not hold. Cite the performance data.",
+    say_this_shape: "Round one did [metric]. For the next flight, rate is [modest raise], and I'd suggest [insight from round one] to beat it.",
     never: "Renewing flat forever. Performance proof is exactly what justifies the step-up."
   }
 };
@@ -176,7 +176,7 @@ const NEGOTIATION_MOVES: Record<string, any> = {
 const SPONSOR_VETTING = {
   green_flags: [
     "Named contact with a company email domain (not gmail) and a real title",
-    "They reference specific content of yours — they actually looked",
+    "They reference specific content of yours, they actually looked",
     "Clear brief with deliverables, timeline, and disclosure expectations",
     "Payment terms stated without you asking",
     "They've sponsored creators/newsletters in your niche before (verifiable)"
@@ -204,7 +204,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
   tools: [
     {
       name: "interpret_pricing_model",
-      description: "Interpret a pricing model in a creator deal (flat_fee, cpm_based, performance_based, per_click_sponsorship, retainer). Returns when it favors you vs. them, the key rule, and the counter pattern. No absolute rates — anchor to your own base.",
+      description: "Interpret a pricing model in a creator deal (flat_fee, cpm_based, performance_based, per_click_sponsorship, retainer). Returns when it favors you vs. them, the key rule, and the counter pattern. No absolute rates, anchor to your own base.",
       inputSchema: {
         type: "object",
         properties: { model: { type: "string", enum: Object.keys(PRICING_MODELS) } },
@@ -283,7 +283,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
   if (name === "get_full_pack") {
     return wrap({
-      pack: "Creator Deals MCP — Complete Library v1.0",
+      pack: "Creator Deals MCP. Complete Library v1.0",
       author: "Elisabeth Hitz",
       modules: {
         pricing_models: PRICING_MODELS,
